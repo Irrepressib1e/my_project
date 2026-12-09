@@ -2,8 +2,9 @@
 name = "eldar-menties-project"
 version = "0.1.0"
 description = ""
+package-mode = false
 authors = [
-    {name = "Your Name",email = "you@example.com"}
+    {name = "Vladimir Semenov",email = "vladimirsemenov67982@gmail.com"}
 ]
 readme = "README.md"
 requires-python = ">=3.12"
