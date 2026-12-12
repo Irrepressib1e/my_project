@@ -1,7 +1,7 @@
 from uuid import UUID
 
-from repositories.courses import CourseRepo
-from schemas.courses import CourseCreate, CourseUpdate
+from src.repositories.courses import CourseRepo
+from src.schemas.courses import CourseCreate, CourseUpdate
 
 
 class CourseService:
