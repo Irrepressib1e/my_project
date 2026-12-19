@@ -3,6 +3,7 @@ from starlette.middleware.cors import CORSMiddleware
 from starlette.responses import JSONResponse
 
 from src.router.healthcheck import router
+from src.router.courses import router as courses_router
 
 
 def get_app() -> FastAPI:
@@ -21,5 +22,6 @@ def get_app() -> FastAPI:
     )
 
     app.include_router(router)
+    app.include_router(courses_router)
 
     return app
