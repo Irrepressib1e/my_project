@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from exceptions import CourseNotFoundException
+from src.exceptions import CourseNotFoundException
 from src.models.courses import CourseModel
 from src.repositories.courses import CourseRepo
 from src.schemas.courses import CourseCreate, CourseUpdate

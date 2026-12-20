@@ -41,3 +41,7 @@ class CourseRead(BaseModel):
     title: str
     teacher: str
     duration: int
+
+
+class CourseDeleteResponse(BaseModel):
+    message: str
