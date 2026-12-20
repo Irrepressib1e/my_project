@@ -1,5 +1,7 @@
 from uuid import UUID
 
+from exceptions import CourseNotFoundException
+from src.models.courses import CourseModel
 from src.repositories.courses import CourseRepo
 from src.schemas.courses import CourseCreate, CourseUpdate
 
@@ -12,10 +14,15 @@ class CourseService:
         return await self.repo.create(data)
 
     async def get_by_id(self, course_id: UUID):
-        return await self.repo.get_by_id(course_id)
+        course = await self.repo.get_by_id(course_id)
+        if course is None:
+            raise CourseNotFoundException(course_id)
+        return course
 
-    async def update(self, course_id: UUID, course_data: CourseUpdate):
-        return await self.repo.update(course_id, course_data)
+    async def update(self, course_id: UUID, course_data: CourseUpdate) -> CourseModel:
+        course = await self.get_by_id(course_id)
+        return await self.repo.update(course, course_data)
 
-    async def delete(self, course_id: UUID):
-        return await self.repo.delete(course_id)
+    async def delete(self, course_id: UUID) -> CourseModel:
+        course = await self.get_by_id(course_id)
+        return await self.repo.delete(course)
