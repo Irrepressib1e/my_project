@@ -1,5 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from src.mappers.courses import to_model, apply_update
 from src.models.courses import CourseModel
 from src.schemas.courses import CourseCreate, CourseUpdate
 from uuid import UUID
@@ -10,39 +11,25 @@ class CourseRepo:
         self.session = session
 
     async def create(self, data: CourseCreate) -> CourseModel:
-        new_course = CourseModel(**data.model_dump())
+        new_course = to_model(data)
         self.session.add(new_course)
-        await self.session.commit()
+        await self.session.flush()
         return new_course
 
     async def get_by_id(self, course_id: UUID) -> CourseModel | None:
         result = await self.session.execute(
             select(CourseModel)
-            .where(CourseModel.id == course_id)
+            .where(CourseModel.id == course_id, CourseModel.is_deleted == False)
         )
         course = result.scalar_one_or_none()
         return course
 
-    async def update(self, course_id: UUID, data: CourseUpdate) -> CourseModel | None:
-        course = await self.get_by_id(course_id)
-        if course is None:
-            return None
+    async def update(self, course: CourseModel, data: CourseUpdate) -> CourseModel:
+        updated_course = apply_update(course, data)
+        await self.session.flush()
+        return updated_course
 
-        if data.title is not None:
-            course.title = data.title
-        if data.teacher is not None:
-            course.teacher = data.teacher
-        if data.duration is not None:
-            course.duration = data.duration
-
-        await self.session.commit()
+    async def delete(self, course: CourseModel) -> CourseModel:
+        course.is_deleted = True
+        await self.session.flush()
         return course
-
-    async def delete(self, course_id: UUID) -> bool:
-        course = await self.get_by_id(course_id)
-        if course is None:
-            return False
-
-        await self.session.delete(course)
-        await self.session.commit()
-        return True
